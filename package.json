@@ -1,0 +1,58 @@
+{
+  "name": "rashya-portfolio",
+  "version": "1.0.0",
+  "description": "RASHYA — Personal Portfolio Website with Payload CMS, Supabase PostgreSQL and Vercel deployment",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
+    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
+    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
+    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "db:migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
+    "db:migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/db-sqlite": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-s3": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "clsx": "2.1.1",
+    "cross-env": "^7.0.3",
+    "dotenv": "16.4.7",
+    "graphql": "^16.8.1",
+    "lottie-web": "5.13.0",
+    "lucide-react": "1.93.0",
+    "motion": "15.0.3",
+    "next": "16.4.6",
+    "payload": "3.97.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "rough-notation": "0.5.1",
+    "sharp": "0.35.4",
+    "tailwindcss": "4.3.5",
+    "three": "0.134.0",
+    "vanta": "0.5.24"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@types/node": "22.19.9",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.134.0",
+    "eslint": "^9.16.0",
+    "eslint-config-next": "16.4.6",
+    "typescript": "5.7.3"
+  },
+  "engines": {
+    "node": "^22.23.5 || ^24.22.3 || >=26.13.1"
+  }
+}
