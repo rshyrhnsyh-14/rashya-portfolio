@@ -1,0 +1,38 @@
+/*
+ * Branding admin panel Payload — selaras dengan identitas RASHYA.
+ * Warna aksen mengikuti palet "Obsidian × Oxidized Jade".
+ */
+
+/* Aksi utama (tombol publish, dsb.) memakai jade brand */
+:root,
+html[data-theme='light'] {
+  --theme-success: #6f917f;
+  --theme-success-300: #8fb29c;
+}
+
+html[data-theme='dark'] {
+  --theme-success: #789987;
+  --theme-success-300: #a5c2b1;
+}
+
+/* Tipe huruf admin lebih senada dengan website */
+:root {
+  --font-body: var(--font-inter), -apple-system, 'Segoe UI', sans-serif;
+}
+
+.dashboard__group__cards .dashboard__card {
+  border-radius: var(--style-radius-m);
+}
+
+/* Monogram R pada logo admin */
+.admin-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-logo__wordmark {
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  font-size: 15px;
+}
