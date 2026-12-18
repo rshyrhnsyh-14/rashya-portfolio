@@ -506,7 +506,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "_pages_v_blocks_features_items" (
         "_order" integer NOT NULL,
-        "_parent_id" varchar NOT NULL,
+        "_parent_id" integer NOT NULL,
         "id" serial PRIMARY KEY NOT NULL,
         "title" varchar,
         "description" varchar,
@@ -709,6 +709,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "homepage_settings_blocks_skills" (
         "_order" integer NOT NULL,
         "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
         "id" varchar PRIMARY KEY NOT NULL,
         "enabled" boolean DEFAULT true,
         "heading" varchar DEFAULT 'Skills',
@@ -718,6 +719,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "homepage_settings_blocks_experience" (
         "_order" integer NOT NULL,
         "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
         "id" varchar PRIMARY KEY NOT NULL,
         "enabled" boolean DEFAULT true,
         "heading" varchar DEFAULT 'Experience',
@@ -727,6 +729,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "homepage_settings_blocks_education" (
         "_order" integer NOT NULL,
         "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
         "id" varchar PRIMARY KEY NOT NULL,
         "enabled" boolean DEFAULT true,
         "heading" varchar DEFAULT 'Education',
@@ -736,6 +739,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "homepage_settings_blocks_certificates" (
         "_order" integer NOT NULL,
         "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
         "id" varchar PRIMARY KEY NOT NULL,
         "enabled" boolean DEFAULT true,
         "heading" varchar DEFAULT 'Certificates',
