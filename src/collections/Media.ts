@@ -1,9 +1,30 @@
+import { APIError } from 'payload'
 import type { CollectionConfig } from 'payload'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+/**
+ * Validasi upload (master spec keamanan):
+ * - Whitelist MIME types: gambar bitmap + Lottie JSON. SVG SENGAJA tidak
+ *   diizinkan (SVG dapat menyimpan <script> → vektor XSS saat disajikan
+ *   dari storage publik). Jika suatu saat SVG dibutuhkan, gunakan icon set
+ *   dari kode, bukan upload admin.
+ * - Ukuran maksimum file divalidasi server-side via hook (Payload core
+ *   belum menyediakan opsi maxFileSize pada upload config).
+ */
+const ALLOWED_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/json', // animasi Lottie
+]
+
+const MAX_FILE_SIZE_MB = 10
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
 /**
  * Media Library website.
@@ -24,6 +45,7 @@ export const Media: CollectionConfig = {
   },
   upload: {
     staticDir: path.resolve(dirname, '../../media'),
+    mimeTypes: ALLOWED_MIME_TYPES,
     imageSizes: [
       {
         name: 'thumbnail',
@@ -42,6 +64,15 @@ export const Media: CollectionConfig = {
         width: 1600,
         height: undefined,
         position: 'centre',
+      },
+    ],
+  },
+  hooks: {
+    beforeChange: [
+      ({ req }) => {
+        if (req.file && req.file.size > MAX_FILE_SIZE_BYTES) {
+          throw new APIError(`Ukuran file melebihi batas ${MAX_FILE_SIZE_MB} MB.`, 413)
+        }
       },
     ],
   },

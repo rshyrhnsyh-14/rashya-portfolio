@@ -101,7 +101,14 @@ const db = isPostgres
   ? postgresAdapter({
       pool: {
         connectionString: effectiveUrl,
-        max: Number(process.env.DB_POOL_MAX ?? 1),
+        // WAJIB >= 2: Payload membuka transaksi drizzle lalu menjalankan
+        // query nested di pool yang sama — dengan max 1, query nested
+        // menunggu koneksi yang sedang memegang transaksi → DEADLOCK
+        // (terbukti lewat E2E sandbox 2026-12-18: create user pertama
+        // menggantung selamanya, terpecahkan dengan DB_POOL_MAX=5).
+        // Supabase Transaction Pooler memultiplex koneksi di belakangnya,
+        // jadi 5 per instance aman untuk Supabase + Vercel serverless.
+        max: Number(process.env.DB_POOL_MAX ?? 5),
         ssl:
           process.env.DATABASE_SSL === 'false'
             ? undefined
