@@ -14,8 +14,10 @@
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "db:migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
-    "db:migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create"
+    "db:migrate": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DB_ROLE=migrate payload migrate",
+    "db:migrate:status": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DB_ROLE=migrate payload migrate:status",
+    "db:migrate:down": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DB_ROLE=migrate payload migrate:down",
+    "db:migrate:create": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_DB_ROLE=migrate payload migrate:create"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.97.0",

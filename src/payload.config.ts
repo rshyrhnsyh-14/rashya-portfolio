@@ -31,30 +31,81 @@ import { ThemeSettings } from './globals/ThemeSettings'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+/**
+ * Pemisahan koneksi database (mengikuti dokumentasi Supabase):
+ *
+ * - RUNTIME (Vercel serverless): DATABASE_URL → Transaction pooler (port 6543).
+ *   Transaction pooler tidak mendukung prepared statements — driver pg yang
+ *   dipakai Payload (via drizzle) mengirim query sebagai unnamed/simple
+ *   statement sehingga tetap kompatibel.
+ * - MIGRASI (dijalankan manual dari mesin lokal, TIDAK saat build):
+ *   MIGRATION_DATABASE_URL → Session pooler (port 5432) atau Direct connection.
+ *   Payload CLI menyetel PAYLOAD_MIGRATING=true pada semua perintah migrasi
+ *   (payload migrate, migrate:create, migrate:status, migrate:down), sehingga
+ *   proses migrasi otomatis memakai koneksi khusus migrasi bila tersedia.
+ *
+ * JANGAN mengisi MIGRATION_DATABASE_URL di Vercel — variabel ini hanya untuk
+ * mesin lokal (lihat docs/DATABASE_SETUP.md).
+ */
 const databaseUrl = process.env.DATABASE_URL ?? ''
-const isPostgres = databaseUrl.startsWith('postgres')
+const migrationDatabaseUrl = process.env.MIGRATION_DATABASE_URL ?? ''
+// Deteksi mode migrasi: (1) PAYLOAD_DB_ROLE eksplisit dari npm script,
+// (2) PAYLOAD_MIGRATING dari Payload CLI, (3) argv saat `payload migrate*`.
+// CATATAN: PAYLOAD_MIGRATING baru disetel SETELAH config dimuat oleh CLI,
+// sehingga argv/role eksplisit adalah sinyal yang paling andal.
+const isMigrating =
+  process.env.PAYLOAD_DB_ROLE === 'migrate' ||
+  process.env.PAYLOAD_MIGRATING === 'true' ||
+  process.argv.some((arg) => arg === 'migrate' || arg.startsWith('migrate:'))
+
+const effectiveUrl =
+  isMigrating && migrationDatabaseUrl.startsWith('postgres')
+    ? migrationDatabaseUrl
+    : databaseUrl
+const isPostgres = effectiveUrl.startsWith('postgres')
+
+if (isMigrating && !isPostgres) {
+  throw new Error(
+    '[RASHYA] Perintah migrasi membutuhkan koneksi PostgreSQL.\n' +
+      'Isi MIGRATION_DATABASE_URL di .env.local (Session pooler port 5432 atau\n' +
+      'Direct connection Supabase), atau set DATABASE_URL bila hanya tersedia\n' +
+      'satu koneksi. Panduan: docs/DATABASE_SETUP.md — LANGKAH 4 (Migrasi).',
+  )
+}
 
 if (!isPostgres) {
   console.warn(
     '\n[PERINGATAN] DATABASE_URL PostgreSQL belum diset.\n' +
       'Memakai SQLite lokal untuk development saja: rashya-dev.db\n' +
-      'Untuk production (Vercel), wajib mengisi DATABASE_URL Supabase.\n' +
+      'Ini NORMAL saat development lokal. Production (Vercel) wajib mengisi\n' +
+      'DATABASE_URL (Transaction pooler 6543); migrasi dari mesin lokal memakai\n' +
+      'MIGRATION_DATABASE_URL (Session pooler 5432 / Direct).\n' +
       'Panduan: docs/DATABASE_SETUP.md\n',
   )
 }
 
 /**
  * Database adapter:
- * - Production / Supabase: PostgreSQL dengan connection pool sesuai Vercel serverless.
- *   Migrasi dijalankan lewat build command Vercel: `npm run db:migrate && npm run build`
- *   (lihat docs/DEPLOYMENT_GUIDE.md).
- * - Development lokal (tanpa Supabase): SQLite agar proyek tetap bisa dijalankan biaya Rp0.
+ * - Production / Supabase: PostgreSQL dengan pool kecil sesuai rekomendasi
+ *   Supabase untuk serverless (default 1 koneksi per instance; naikkan
+ *   DB_POOL_MAX bila terbukti antre). TLS aktif (setara sslmode=require);
+ *   DATABASE_SSL=false hanya untuk PostgreSQL lokal tanpa TLS (pengujian).
+ * - Migrasi dijalankan MANUAL (npm run db:migrate dari mesin lokal dengan
+ *   MIGRATION_DATABASE_URL) — TIDAK pada build command Vercel, sehingga
+ *   database production tidak pernah berubah otomatis saat deploy
+ *   (lihat docs/DEPLOYMENT_GUIDE.md — bagian Migrasi & Rollback).
+ * - Development lokal (tanpa Supabase): SQLite agar proyek tetap bisa
+ *   dijalankan biaya Rp0.
  */
 const db = isPostgres
   ? postgresAdapter({
       pool: {
-        connectionString: databaseUrl,
-        max: Number(process.env.DB_POOL_MAX ?? 5),
+        connectionString: effectiveUrl,
+        max: Number(process.env.DB_POOL_MAX ?? 1),
+        ssl:
+          process.env.DATABASE_SSL === 'false'
+            ? undefined
+            : { rejectUnauthorized: false },
       },
       push: false,
     })

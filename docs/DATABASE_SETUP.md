@@ -1,103 +1,212 @@
 # DATABASE SETUP — Supabase PostgreSQL
 
-Panduan langkah demi langkah membuat database gratis di Supabase dan
-menghubungkannya ke Payload CMS. Ikuti urutannya, jangan dilewati.
+Panduan koneksi Supabase untuk RASHYA Portfolio. Dokumen ini sudah
+diperbarui mengikuti dokumentasi Supabase terbaru (pemisahan koneksi
+runtime vs migrasi, TLS, dan pengamanan RLS di dalam migrasi awal).
 
-## LANGKAH 1 — Buat Akun & Project Supabase
+**Status proyek saat ini:**
 
-1. Buka `https://supabase.com`.
-2. Klik **Sign Up** (bisa memakai akun GitHub).
-3. Setelah masuk, klik **New Project**.
-4. Isi form:
-   - **Name**: `rashya-portfolio`
-   - **Database Password**: buat password kuat. **Simpan password ini** —
-     tidak bisa dilihat lagi setelah dibuat.
-   - **Region**: pilih `Singapore (ap-southeast-1)` — paling dekat dengan Indonesia.
-   - **Plan**: biarkan **Free**.
-5. Klik **Create New Project** dan tunggu ±2 menit hingga provisioning selesai.
-6. Pastikan berhasil: halaman dashboard project muncul tanpa error.
+- Project Supabase sudah ada (ref: `nybfnerozwtqowjllyiu`), bucket
+  `rashya-media` sudah dibuat.
+- Database production **masih 0 tabel dan 0 riwayat migrasi** — migrasi
+  awal SENGAJA belum diterapkan sampai pengamanan selesai (sudah selesai
+  dan teruji; lihat LANGKAH 5).
+- Migrasi awal (`20261217_141833_initial_schema`) sudah diamankan dan
+  diuji penuh pada PostgreSQL sementara yang terisolasi.
 
-## LANGKAH 2 — Ambil Connection String (Transaction Pooler)
+## Pemetaan koneksi (PENTING — dua koneksi, dua kegunaan)
 
-Untuk Vercel serverless, gunakan **Transaction pooler** (port 6543):
+Sesuai dokumentasi Supabase, ada dua jalur koneksi yang **tidak boleh
+dicampur**:
 
-1. Di dashboard Supabase, klik tombol **Connect** di bagian atas.
-2. Pilih tab **Transaction pooler / Serverless**.
-3. Salin connection string yang formatnya seperti:
-   `postgresql://postgres.<project-ref>:<password>@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres`
-4. Ganti bagian `<password>` (jika ada) dengan password database Anda.
-5. Tambahkan parameter di belakangnya agar aman untuk pooling:
-   ```
-   ?pgbouncer=true&connection_limit=1&sslmode=require
-   ```
-6. Nilai final (contoh):
-   ```
-   DATABASE_URL=postgresql://postgres.abcd1234:PASSWORDBAIK@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require
-   ```
-7. **Uji koneksi** sebelum lanjut — di folder proyek, jalankan:
+| Variabel | Koneksi | Dipakai di | Kegunaan |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | **Transaction pooler** — port `6543` | Vercel (runtime) | Query aplikasi/CMS saat website berjalan. Transaction pooler tidak mendukung prepared statements; driver pg + drizzle yang dipakai Payload mengirim query sebagai unnamed statement sehingga tetap kompatibel. |
+| `MIGRATION_DATABASE_URL` | **Session pooler** port `5432` (atau Direct connection `db.<project-ref>.supabase.co:5432`) | **Hanya mesin lokal** | Menjalankan migrasi (`npm run db:migrate`, `db:migrate:status`, `db:migrate:down`, `db:migrate:create`). Supabase merekomendasikan direct/session connection untuk migrasi — jangan memaksa Transaction pooler. |
+
+Aturan tegas:
+
+1. `MIGRATION_DATABASE_URL` **tidak pernah** diisi di Vercel — variabel ini
+   hanya hidup di `.env.local` mesin lokal Anda.
+2. `DATABASE_URL` untuk **Production** saja di Vercel. Preview deployment
+   **tidak boleh** menunjuk database production (lihat
+   DEPLOYMENT_GUIDE.md — Isolasi Preview).
+3. Jangan menambahkan parameter `?pgbouncer=true&connection_limit=1`
+   (parameter gaya Prisma, tidak berlaku untuk driver pg). TLS sudah
+   diaktifkan dari `src/payload.config.ts` (setara `sslmode=require`).
+4. Development lokal tanpa Supabase memakai SQLite (`rashya-dev.db`) —
+   peringatan `[PERINGATAN] DATABASE_URL PostgreSQL belum diset` saat
+   `npm run dev` adalah kondisi NORMAL, bukan error.
+
+## LANGKAH 1 — Siapkan `.env.local` (tambahkan, jangan menimpa)
+
+1. Jika `.env.local` **sudah ada** di folder proyek: buka dan
+   **tambahkan** variabel yang belum ada. Jangan pernah menimpa/menghapus
+   nilai yang sudah berisi.
+2. Jika belum ada: buat file baru `.env.local` (bukan menyalin utuh
+   `.env.example`) dan isi sesuai LANGKAH 2–3.
+3. Satu file saja: semua secret hidup di `.env.local`. **Jangan**
+   menduplikasinya ke `.env` tanpa alasan teknis yang sudah diuji —
+   Payload CLI (3.97) memuat `.env.local` dengan algoritma yang sama
+   seperti Next.js, jadi satu file cukup untuk dev, build, dan migrasi.
+4. Jangan pernah meng-commit `.env.local` dan jangan pernah menempelkan
+   isinya ke chat/AI/dokumen publik.
+
+Isi akhir `.env.local` (ganti semua `[...]` dengan nilai Anda):
+
+```env
+# RUNTIME — Transaction pooler (port 6543)
+DATABASE_URL=postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres
+
+# MIGRASI — Session pooler (port 5432), hanya di mesin lokal
+MIGRATION_DATABASE_URL=postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres
+
+# Secret sesi admin Payload (string acak panjang)
+PAYLOAD_SECRET=[STRING_ACAK_PANJANG]
+
+# URL publik production (isi setelah deploy pertama)
+NEXT_PUBLIC_SITE_URL=
+
+# Supabase Storage (S3-compatible)
+S3_ENDPOINT=https://[PROJECT_REF].supabase.co/storage/v1/s3
+S3_REGION=[REGION]
+S3_BUCKET=rashya-media
+S3_ACCESS_KEY_ID=[ACCESS_KEY_ID]
+S3_SECRET_ACCESS_KEY=[SECRET_ACCESS_KEY]
+S3_PUBLIC_URL=https://[PROJECT_REF].supabase.co/storage/v1/object/public/rashya-media
+```
+
+## LANGKAH 2 — Ambil dua connection string dari Supabase
+
+1. Buka dashboard Supabase project Anda → klik tombol **Connect** (atas).
+2. **Transaction pooler / Serverless** (port `6543`) → salin → ini
+   `DATABASE_URL`.
+3. **Session pooler** (port `5432`) → salin → ini
+   `MIGRATION_DATABASE_URL`.
+4. Pastikan keduanya memakai format `postgres.<project-ref>` sebagai
+   username dan password database Anda sudah terisi.
+5. Uji koneksi migrasi (lokal):
+
    ```powershell
-   npm run dev
+   npm run db:migrate:status
    ```
-   Jika console **tidak** menampilkan peringatan
-   `[PERINGATAN] DATABASE_URL PostgreSQL belum diset`, berarti Payload sudah
-   terhubung ke Supabase dan tabel otomatis dibuat. Kalau muncul error
-   koneksi, periksa kembali password dan pastikan port-nya 6543.
 
-> Jika berbasis IPv4 diperlukan (biasanya tidak), alternatifnya Session pooler
-> (port 5432) dari dialog Connect — formatnya sama.
+   Jika muncul tabel status migrasi (bukan error koneksi), koneksi
+   Session pooler benar. Jangan jalankan `npm run dev` sebagai alat uji
+   koneksi Supabase — dev lokal memang memakai SQLite.
 
-## LANGKAH 3 — Siapkan Supabase Storage (S3-compatible)
+## LANGKAH 3 — Storage S3 (untuk project ini: sudah selesai)
 
-1. Di sidebar dashboard, klik **Storage**.
-2. Klik **New bucket**.
-3. Isi:
-   - **Bucket name**: `rashya-media`
-   - **Public bucket**: **AKTIFKAN** (agar gambar tampil di website).
-4. Klik **Create**.
-5. Pastikan berhasil: bucket muncul di daftar dengan ikon publik.
+Bucket `rashya-media` sudah tersedia di project Supabase. Yang perlu
+dipastikan hanya kredensial S3:
 
-## LANGKAH 4 — Buat Kredensial S3
+1. **Project Settings → Storage → S3 access keys** → salin
+   **Access Key ID** dan **Secret Access Key** ke `.env.local`
+   (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`). Secret hanya
+   ditampilkan sekali — simpan di password manager, bukan di chat.
+2. `S3_ENDPOINT`, `S3_REGION`, `S3_PUBLIC_URL` mengikuti pola pada
+   LANGKAH 1.
 
-1. Buka **Project Settings** (ikon gerigi) → **Storage**.
-2. Cari bagian **S3 access keys** → klik **Create new key**.
-3. Beri nama `rashya-vercel`, lalu **Create**.
-4. Salin **Access Key ID** dan **Secret Access Key** ke tempat aman —
-   secret hanya ditampilkan sekali.
+## LANGKAH 4 — Migrasi database: prosedur aman (manual, bukan saat build)
 
-## LANGKAH 5 — Kumpulkan Semua Nilai Environment
+Migrasi **TIDAK dijalankan otomatis saat build/deploy Vercel** (build
+command hanya `npm run build`). Migrasi diterapkan manual dari mesin
+lokal dengan urutan:
 
-Dari dashboard Supabase, lengkapi variabel berikut di `.env.local` (lokal)
-dan nanti di Vercel (lihat DEPLOYMENT_GUIDE.md):
+1. **Pre-flight (sekali saja setelah clone / setelah lockfile berubah):**
 
-| Variabel | Nilai / Cara mengambil |
-| --- | --- |
-| `DATABASE_URL` | Connection string Transaction pooler (Langkah 2) |
-| `PAYLOAD_SECRET` | String acak panjang. PowerShell: `[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))` |
-| `NEXT_PUBLIC_SITE_URL` | URL production, contoh `https://rashya-portfolio.vercel.app` (isi setelah deploy pertama) |
-| `S3_ENDPOINT` | `https://<project-ref>.supabase.co/storage/v1/s3` (project-ref lihat Settings → General) |
-| `S3_REGION` | `ap-southeast-1` (region project) |
-| `S3_BUCKET` | `rashya-media` |
-| `S3_ACCESS_KEY_ID` | Dari Langkah 4 |
-| `S3_SECRET_ACCESS_KEY` | Dari Langkah 4 |
-| `S3_PUBLIC_URL` | `https://<project-ref>.supabase.co/storage/v1/object/public/rashya-media` |
-
-## LANGKAH 6 — Buat Migrasi Awal & Uji Upload
-
-1. Dengan `DATABASE_URL` sudah terisi, buat migrasi pertama:
    ```powershell
-   npm run db:migrate:create "initial schema"
+   npm install
+   ```
+
+   Jangan mengulang `npm install` jika dependency sudah terpasang dan
+   konsisten (`package-lock.json` sudah diverifikasi konsisten dengan
+   `package.json`).
+
+2. **Periksa status dulu:**
+
+   ```powershell
+   npm run db:migrate:status
+   ```
+
+   Hasil yang diharapkan: `20261217_141833_initial_schema` dengan kolom
+   Ran = No (menandakan belum diterapkan).
+
+3. **Terapkan migrasi:**
+
+   ```powershell
    npm run db:migrate
    ```
-   Hasil yang diharapkan: console menampilkan migrasi berjalan tanpa error.
-2. Commit file migrasi yang muncul di `src/migrations/` ke Git (lihat
-   DEPLOYMENT_GUIDE.md langkah migrasi di Vercel).
-3. Uji upload media: buka `/admin` → **Media** → upload satu gambar.
-4. Verifikasi: file muncul di Supabase → Storage → `rashya-media/media/…`.
-5. Uji hapus: hapus media dari dashboard, pastikan hilang dari bucket.
+
+   Migrasi berjalan dalam SATU transaksi (78 tabel + pengamanan RLS +
+   REVOKE + default privileges bersama-sama) — bila ada yang gagal,
+   tidak ada tabel yang tertinggal setengah jalan.
+
+4. **Verifikasi:**
+
+   ```powershell
+   npm run db:migrate:status
+   ```
+
+   Kolom Ran harus menjadi Yes. Opsional: jalankan query verifikasi di
+   Supabase SQL Editor (lihat LANGKAH 5).
+
+5. **Rollback:**
+
+   - Jika database **masih kosong** (belum ada data CMS):
+     `npm run db:migrate:down` menghapus seluruh tabel migrasi terakhir
+     dengan aman (teruji di PostgreSQL sementara), lalu bisa diterapkan
+     ulang kapan saja.
+   - Jika database **sudah berisi data**: JANGAN pernah menjalankan
+     `down` terhadap production. Rollback dilakukan dari backup
+     (pg_dump manual atau fitur backup Supabase), perbaiki migrasi,
+     terapkan ulang.
+   - Fungsi `down` tidak pernah dijalankan otomatis oleh deploy.
+
+## LANGKAH 5 — Pengamanan yang sudah termasuk dalam migrasi awal
+
+Migrasi awal mengunci database di level role sejak tabel pertama dibuat:
+
+1. **RLS aktif pada seluruh 78 tabel** (termasuk `users` — password hash,
+   reset token, `contact_messages`, seluruh tabel internal Payload).
+   Tidak ada policy `USING (true)` — tidak ada policy publik sama sekali.
+2. **REVOKE ALL** untuk role Data API `anon`, `authenticated`, dan
+   `service_role` pada semua tabel, sequence, function, dan schema
+   `public` (termasuk `USAGE` schema, karena PG 15+ mewarisi USAGE dari
+   role `PUBLIC`).
+3. **Default privileges dinetralkan** untuk objek baru buatan role
+   `postgres` — tabel/sequence migrasi berikutnya tidak lagi otomatis
+   diberikan ke role publik.
+4. Payload tetap beroperasi penuh karena terhubung server-side sebagai
+   role `postgres` (owner tabel + `BYPASSRLS` di Supabase).
+
+Verifikasi di **Supabase SQL Editor** setelah migrasi diterapkan
+(harapkan hasil seperti di kolom kanan):
+
+```sql
+-- Semua tabel harus punya RLS: hasil 78
+SELECT count(*) FROM pg_tables
+WHERE schemaname = 'public' AND rowsecurity;
+
+-- Tidak ada policy publik: hasil 0
+SELECT count(*) FROM pg_policies WHERE schemaname = 'public';
+
+-- anon harus ditolak: hasil "permission denied"
+SELECT count(*) FROM users; -- jalankan SET ROLE anon; di baris sebelumnya
+```
+
+Hasil pengujian penuh pada PostgreSQL sementara (simulasi default
+privileges Supabase): seluruh 33 probe keamanan lulus, termasuk uji
+siklus penuh migrasi (apply → rollback → apply ulang) — lihat laporan
+tahapan koreksi.
 
 ## Keamanan
 
-- Jangan pernah membagikan `DATABASE_URL` atau secret di chat/publik.
-- Payload menangani autentikasi dashboard; **jangan** memakai Supabase anon
-  key untuk mengakses tabel Payload dari browser.
+- Jangan pernah membagikan `DATABASE_URL`, `MIGRATION_DATABASE_URL`,
+  `PAYLOAD_SECRET`, atau kredensial S3 di chat/publik.
+- Payload menangani autentikasi dashboard; **jangan** memakai Supabase
+  anon key untuk mengakses tabel Payload dari browser — akses Data API
+  publik memang sudah dicabut oleh migrasi.
 - Kredensial S3 hanya hidup di server (env), tidak pernah ke client.
+- Jangan mengubah kredensial database Supabase tanpa memperbarui kedua
+  variabel koneksi di `.env.local` sekaligus.
