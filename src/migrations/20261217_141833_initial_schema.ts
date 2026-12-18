@@ -12,906 +12,902 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_social_links_items_platform" AS ENUM('github', 'linkedin', 'instagram', 'twitter', 'dribbble', 'youtube', 'email', 'globe');
   CREATE TYPE "public"."enum_contact_settings_availability_status" AS ENUM('open_to_work', 'open_to_freelance', 'busy', 'not_available', 'custom');
   CREATE TABLE "users_sessions" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"created_at" timestamp(3) with time zone,
-  	"expires_at" timestamp(3) with time zone NOT NULL
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "created_at" timestamp(3) with time zone,
+        "expires_at" timestamp(3) with time zone NOT NULL
   );
   
   CREATE TABLE "users" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"full_name" varchar,
-  	"role" "enum_users_role" DEFAULT 'administrator',
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"email" varchar NOT NULL,
-  	"reset_password_token" varchar,
-  	"reset_password_expiration" timestamp(3) with time zone,
-  	"salt" varchar,
-  	"hash" varchar,
-  	"reset_password_requested_at" timestamp(3) with time zone,
-  	"login_attempts" numeric DEFAULT 0,
-  	"lock_until" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "full_name" varchar,
+        "role" "enum_users_role" DEFAULT 'administrator',
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "email" varchar NOT NULL,
+        "reset_password_token" varchar,
+        "reset_password_expiration" timestamp(3) with time zone,
+        "salt" varchar,
+        "hash" varchar,
+        "reset_password_requested_at" timestamp(3) with time zone,
+        "login_attempts" numeric DEFAULT 0,
+        "lock_until" timestamp(3) with time zone
   );
   
   CREATE TABLE "media" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"alt" varchar NOT NULL,
-  	"caption" varchar,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"url" varchar,
-  	"thumbnail_u_r_l" varchar,
-  	"filename" varchar,
-  	"mime_type" varchar,
-  	"filesize" numeric,
-  	"width" numeric,
-  	"height" numeric,
-  	"focal_x" numeric,
-  	"focal_y" numeric,
-  	"sizes_thumbnail_url" varchar,
-  	"sizes_thumbnail_width" numeric,
-  	"sizes_thumbnail_height" numeric,
-  	"sizes_thumbnail_mime_type" varchar,
-  	"sizes_thumbnail_filesize" numeric,
-  	"sizes_thumbnail_filename" varchar,
-  	"sizes_card_url" varchar,
-  	"sizes_card_width" numeric,
-  	"sizes_card_height" numeric,
-  	"sizes_card_mime_type" varchar,
-  	"sizes_card_filesize" numeric,
-  	"sizes_card_filename" varchar,
-  	"sizes_large_url" varchar,
-  	"sizes_large_width" numeric,
-  	"sizes_large_height" numeric,
-  	"sizes_large_mime_type" varchar,
-  	"sizes_large_filesize" numeric,
-  	"sizes_large_filename" varchar
+        "id" serial PRIMARY KEY NOT NULL,
+        "alt" varchar NOT NULL,
+        "caption" varchar,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "url" varchar,
+        "thumbnail_u_r_l" varchar,
+        "filename" varchar,
+        "mime_type" varchar,
+        "filesize" numeric,
+        "width" numeric,
+        "height" numeric,
+        "focal_x" numeric,
+        "focal_y" numeric,
+        "sizes_thumbnail_url" varchar,
+        "sizes_thumbnail_width" numeric,
+        "sizes_thumbnail_height" numeric,
+        "sizes_thumbnail_mime_type" varchar,
+        "sizes_thumbnail_filesize" numeric,
+        "sizes_thumbnail_filename" varchar,
+        "sizes_card_url" varchar,
+        "sizes_card_width" numeric,
+        "sizes_card_height" numeric,
+        "sizes_card_mime_type" varchar,
+        "sizes_card_filesize" numeric,
+        "sizes_card_filename" varchar,
+        "sizes_large_url" varchar,
+        "sizes_large_width" numeric,
+        "sizes_large_height" numeric,
+        "sizes_large_mime_type" varchar,
+        "sizes_large_filesize" numeric,
+        "sizes_large_filename" varchar
   );
   
   CREATE TABLE "projects_technologies" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "name" varchar
   );
   
   CREATE TABLE "projects" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"title" varchar,
-  	"slug" varchar,
-  	"short_description" varchar,
-  	"detailed_description" varchar,
-  	"thumbnail_id" integer,
-  	"category" varchar,
-  	"project_url" varchar,
-  	"repository_url" varchar,
-  	"featured" boolean DEFAULT false,
-  	"display_order" numeric DEFAULT 0,
-  	"meta_title" varchar,
-  	"meta_description" varchar,
-  	"og_image_id" integer,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone,
-  	"_status" "enum_projects_status" DEFAULT 'draft'
+        "id" serial PRIMARY KEY NOT NULL,
+        "title" varchar,
+        "slug" varchar,
+        "short_description" varchar,
+        "detailed_description" varchar,
+        "thumbnail_id" integer,
+        "category" varchar,
+        "project_url" varchar,
+        "repository_url" varchar,
+        "featured" boolean DEFAULT false,
+        "display_order" numeric DEFAULT 0,
+        "meta_title" varchar,
+        "meta_description" varchar,
+        "og_image_id" integer,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone,
+        "_status" "enum_projects_status" DEFAULT 'draft'
   );
   
   CREATE TABLE "projects_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"media_id" integer
+        "id" serial PRIMARY KEY NOT NULL,
+        "order" integer,
+        "parent_id" integer NOT NULL,
+        "path" varchar NOT NULL,
+        "media_id" integer
   );
   
   CREATE TABLE "_projects_v_version_technologies" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar,
-  	"_uuid" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "name" varchar,
+        "_uuid" varchar
   );
   
   CREATE TABLE "_projects_v" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"parent_id" integer,
-  	"version_title" varchar,
-  	"version_slug" varchar,
-  	"version_short_description" varchar,
-  	"version_detailed_description" varchar,
-  	"version_thumbnail_id" integer,
-  	"version_category" varchar,
-  	"version_project_url" varchar,
-  	"version_repository_url" varchar,
-  	"version_featured" boolean DEFAULT false,
-  	"version_display_order" numeric DEFAULT 0,
-  	"version_meta_title" varchar,
-  	"version_meta_description" varchar,
-  	"version_og_image_id" integer,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"version_deleted_at" timestamp(3) with time zone,
-  	"version__status" "enum__projects_v_version_status" DEFAULT 'draft',
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"latest" boolean
+        "id" serial PRIMARY KEY NOT NULL,
+        "parent_id" integer,
+        "version_title" varchar,
+        "version_slug" varchar,
+        "version_short_description" varchar,
+        "version_detailed_description" varchar,
+        "version_thumbnail_id" integer,
+        "version_category" varchar,
+        "version_project_url" varchar,
+        "version_repository_url" varchar,
+        "version_featured" boolean DEFAULT false,
+        "version_display_order" numeric DEFAULT 0,
+        "version_meta_title" varchar,
+        "version_meta_description" varchar,
+        "version_og_image_id" integer,
+        "version_updated_at" timestamp(3) with time zone,
+        "version_created_at" timestamp(3) with time zone,
+        "version_deleted_at" timestamp(3) with time zone,
+        "version__status" "enum__projects_v_version_status" DEFAULT 'draft',
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "latest" boolean
   );
   
   CREATE TABLE "_projects_v_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"media_id" integer
+        "id" serial PRIMARY KEY NOT NULL,
+        "order" integer,
+        "parent_id" integer NOT NULL,
+        "path" varchar NOT NULL,
+        "media_id" integer
   );
   
   CREATE TABLE "skills" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
-  	"category" varchar NOT NULL,
-  	"description" varchar,
-  	"icon" varchar,
-  	"proficiency_label" varchar,
-  	"display_order" numeric DEFAULT 0,
-  	"visible" boolean DEFAULT true,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "name" varchar NOT NULL,
+        "category" varchar NOT NULL,
+        "description" varchar,
+        "icon" varchar,
+        "proficiency_label" varchar,
+        "display_order" numeric DEFAULT 0,
+        "visible" boolean DEFAULT true,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "experiences" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"position" varchar NOT NULL,
-  	"organization" varchar NOT NULL,
-  	"description" varchar,
-  	"start_date" timestamp(3) with time zone NOT NULL,
-  	"end_date" timestamp(3) with time zone,
-  	"currently_active" boolean DEFAULT false,
-  	"media_id" integer,
-  	"display_order" numeric DEFAULT 0,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "position" varchar NOT NULL,
+        "organization" varchar NOT NULL,
+        "description" varchar,
+        "start_date" timestamp(3) with time zone NOT NULL,
+        "end_date" timestamp(3) with time zone,
+        "currently_active" boolean DEFAULT false,
+        "media_id" integer,
+        "display_order" numeric DEFAULT 0,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "education" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"institution" varchar NOT NULL,
-  	"degree" varchar NOT NULL,
-  	"field_of_study" varchar,
-  	"description" varchar,
-  	"start_date" timestamp(3) with time zone NOT NULL,
-  	"end_date" timestamp(3) with time zone,
-  	"display_order" numeric DEFAULT 0,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "institution" varchar NOT NULL,
+        "degree" varchar NOT NULL,
+        "field_of_study" varchar,
+        "description" varchar,
+        "start_date" timestamp(3) with time zone NOT NULL,
+        "end_date" timestamp(3) with time zone,
+        "display_order" numeric DEFAULT 0,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "certificates" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
-  	"issuer" varchar NOT NULL,
-  	"credential_id" varchar,
-  	"credential_url" varchar,
-  	"issue_date" timestamp(3) with time zone NOT NULL,
-  	"expiration_date" timestamp(3) with time zone,
-  	"image_id" integer,
-  	"description" varchar,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "name" varchar NOT NULL,
+        "issuer" varchar NOT NULL,
+        "credential_id" varchar,
+        "credential_url" varchar,
+        "issue_date" timestamp(3) with time zone NOT NULL,
+        "expiration_date" timestamp(3) with time zone,
+        "image_id" integer,
+        "description" varchar,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "articles_tags" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"tag" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "tag" varchar
   );
   
   CREATE TABLE "articles" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"title" varchar,
-  	"slug" varchar,
-  	"excerpt" varchar,
-  	"content" jsonb,
-  	"cover_image_id" integer,
-  	"category" varchar,
-  	"author" varchar,
-  	"published_date" timestamp(3) with time zone,
-  	"meta_title" varchar,
-  	"meta_description" varchar,
-  	"og_image_id" integer,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone,
-  	"_status" "enum_articles_status" DEFAULT 'draft'
+        "id" serial PRIMARY KEY NOT NULL,
+        "title" varchar,
+        "slug" varchar,
+        "excerpt" varchar,
+        "content" jsonb,
+        "cover_image_id" integer,
+        "category" varchar,
+        "author" varchar,
+        "published_date" timestamp(3) with time zone,
+        "meta_title" varchar,
+        "meta_description" varchar,
+        "og_image_id" integer,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone,
+        "_status" "enum_articles_status" DEFAULT 'draft'
   );
   
   CREATE TABLE "_articles_v_version_tags" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"tag" varchar,
-  	"_uuid" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "tag" varchar,
+        "_uuid" varchar
   );
   
   CREATE TABLE "_articles_v" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"parent_id" integer,
-  	"version_title" varchar,
-  	"version_slug" varchar,
-  	"version_excerpt" varchar,
-  	"version_content" jsonb,
-  	"version_cover_image_id" integer,
-  	"version_category" varchar,
-  	"version_author" varchar,
-  	"version_published_date" timestamp(3) with time zone,
-  	"version_meta_title" varchar,
-  	"version_meta_description" varchar,
-  	"version_og_image_id" integer,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"version_deleted_at" timestamp(3) with time zone,
-  	"version__status" "enum__articles_v_version_status" DEFAULT 'draft',
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"latest" boolean
+        "id" serial PRIMARY KEY NOT NULL,
+        "parent_id" integer,
+        "version_title" varchar,
+        "version_slug" varchar,
+        "version_excerpt" varchar,
+        "version_content" jsonb,
+        "version_cover_image_id" integer,
+        "version_category" varchar,
+        "version_author" varchar,
+        "version_published_date" timestamp(3) with time zone,
+        "version_meta_title" varchar,
+        "version_meta_description" varchar,
+        "version_og_image_id" integer,
+        "version_updated_at" timestamp(3) with time zone,
+        "version_created_at" timestamp(3) with time zone,
+        "version_deleted_at" timestamp(3) with time zone,
+        "version__status" "enum__articles_v_version_status" DEFAULT 'draft',
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "latest" boolean
   );
   
   CREATE TABLE "pages_blocks_hero" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"kicker" varchar,
-  	"title" varchar,
-  	"annotated_word" varchar,
-  	"subtitle" varchar,
-  	"primary_cta_label" varchar,
-  	"primary_cta_href" varchar,
-  	"secondary_cta_label" varchar,
-  	"secondary_cta_href" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "kicker" varchar,
+        "title" varchar,
+        "annotated_word" varchar,
+        "subtitle" varchar,
+        "primary_cta_label" varchar,
+        "primary_cta_href" varchar,
+        "secondary_cta_label" varchar,
+        "secondary_cta_href" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_about" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_projects" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Featured Projects',
-  	"limit" numeric DEFAULT 6,
-  	"show_view_all" boolean DEFAULT true,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Featured Projects',
+        "limit" numeric DEFAULT 6,
+        "show_view_all" boolean DEFAULT true,
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_skills" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Skills',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Skills',
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_experience" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Experience',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Experience',
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_education" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Education',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Education',
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_certificates" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Certificates',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Certificates',
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_features_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"title" varchar,
-  	"description" varchar,
-  	"lottie_id" integer
+        "_order" integer NOT NULL,
+        "_parent_id" varchar NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "title" varchar,
+        "description" varchar,
+        "lottie_id" integer
   );
   
   CREATE TABLE "pages_blocks_features" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Features',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Features',
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_articles" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Journal',
-  	"limit" numeric DEFAULT 3,
-  	"show_view_all" boolean DEFAULT true,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Journal',
+        "limit" numeric DEFAULT 3,
+        "show_view_all" boolean DEFAULT true,
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_contact" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Contact',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Contact',
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_text" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar,
-  	"content" jsonb,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar,
+        "content" jsonb,
+        "block_name" varchar
   );
   
   CREATE TABLE "pages_blocks_cta" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar,
-  	"text" varchar,
-  	"button_label" varchar,
-  	"button_href" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar,
+        "text" varchar,
+        "button_label" varchar,
+        "button_href" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "pages" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"title" varchar,
-  	"slug" varchar,
-  	"published_date" timestamp(3) with time zone,
-  	"meta_title" varchar,
-  	"meta_description" varchar,
-  	"og_image_id" integer,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"deleted_at" timestamp(3) with time zone,
-  	"_status" "enum_pages_status" DEFAULT 'draft'
+        "id" serial PRIMARY KEY NOT NULL,
+        "title" varchar,
+        "slug" varchar,
+        "published_date" timestamp(3) with time zone,
+        "meta_title" varchar,
+        "meta_description" varchar,
+        "og_image_id" integer,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "deleted_at" timestamp(3) with time zone,
+        "_status" "enum_pages_status" DEFAULT 'draft'
   );
   
   CREATE TABLE "_pages_v_blocks_hero" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"kicker" varchar,
-  	"title" varchar,
-  	"annotated_word" varchar,
-  	"subtitle" varchar,
-  	"primary_cta_label" varchar,
-  	"primary_cta_href" varchar,
-  	"secondary_cta_label" varchar,
-  	"secondary_cta_href" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "kicker" varchar,
+        "title" varchar,
+        "annotated_word" varchar,
+        "subtitle" varchar,
+        "primary_cta_label" varchar,
+        "primary_cta_href" varchar,
+        "secondary_cta_label" varchar,
+        "secondary_cta_href" varchar,
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_about" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_projects" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Featured Projects',
-  	"limit" numeric DEFAULT 6,
-  	"show_view_all" boolean DEFAULT true,
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Featured Projects',
+        "limit" numeric DEFAULT 6,
+        "show_view_all" boolean DEFAULT true,
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_skills" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Skills',
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Skills',
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_experience" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Experience',
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Experience',
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_education" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Education',
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Education',
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_certificates" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Certificates',
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Certificates',
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_features_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"title" varchar,
-  	"description" varchar,
-  	"lottie_id" integer,
-  	"_uuid" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" varchar NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "title" varchar,
+        "description" varchar,
+        "lottie_id" integer,
+        "_uuid" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_features" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Features',
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Features',
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_articles" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Journal',
-  	"limit" numeric DEFAULT 3,
-  	"show_view_all" boolean DEFAULT true,
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Journal',
+        "limit" numeric DEFAULT 3,
+        "show_view_all" boolean DEFAULT true,
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_contact" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Contact',
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Contact',
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_text" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar,
-  	"content" jsonb,
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar,
+        "content" jsonb,
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v_blocks_cta" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar,
-  	"text" varchar,
-  	"button_label" varchar,
-  	"button_href" varchar,
-  	"_uuid" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" serial PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar,
+        "text" varchar,
+        "button_label" varchar,
+        "button_href" varchar,
+        "_uuid" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "_pages_v" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"parent_id" integer,
-  	"version_title" varchar,
-  	"version_slug" varchar,
-  	"version_published_date" timestamp(3) with time zone,
-  	"version_meta_title" varchar,
-  	"version_meta_description" varchar,
-  	"version_og_image_id" integer,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"version_deleted_at" timestamp(3) with time zone,
-  	"version__status" "enum__pages_v_version_status" DEFAULT 'draft',
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"latest" boolean
+        "id" serial PRIMARY KEY NOT NULL,
+        "parent_id" integer,
+        "version_title" varchar,
+        "version_slug" varchar,
+        "version_published_date" timestamp(3) with time zone,
+        "version_meta_title" varchar,
+        "version_meta_description" varchar,
+        "version_og_image_id" integer,
+        "version_updated_at" timestamp(3) with time zone,
+        "version_created_at" timestamp(3) with time zone,
+        "version_deleted_at" timestamp(3) with time zone,
+        "version__status" "enum__pages_v_version_status" DEFAULT 'draft',
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "latest" boolean
   );
   
   CREATE TABLE "contact_messages" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"sender_name" varchar NOT NULL,
-  	"email" varchar NOT NULL,
-  	"subject" varchar,
-  	"message" varchar NOT NULL,
-  	"read" boolean DEFAULT false,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+        "id" serial PRIMARY KEY NOT NULL,
+        "sender_name" varchar NOT NULL,
+        "email" varchar NOT NULL,
+        "subject" varchar,
+        "message" varchar NOT NULL,
+        "read" boolean DEFAULT false,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
   CREATE TABLE "payload_kv" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"key" varchar NOT NULL,
-  	"data" jsonb NOT NULL
+        "id" serial PRIMARY KEY NOT NULL,
+        "key" varchar NOT NULL,
+        "data" jsonb NOT NULL
   );
   
   CREATE TABLE "payload_locked_documents" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"global_slug" varchar,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+        "id" serial PRIMARY KEY NOT NULL,
+        "global_slug" varchar,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
   CREATE TABLE "payload_locked_documents_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" integer,
-  	"media_id" integer,
-  	"projects_id" integer,
-  	"skills_id" integer,
-  	"experiences_id" integer,
-  	"education_id" integer,
-  	"certificates_id" integer,
-  	"articles_id" integer,
-  	"pages_id" integer,
-  	"contact_messages_id" integer
+        "id" serial PRIMARY KEY NOT NULL,
+        "order" integer,
+        "parent_id" integer NOT NULL,
+        "path" varchar NOT NULL,
+        "users_id" integer,
+        "media_id" integer,
+        "projects_id" integer,
+        "skills_id" integer,
+        "experiences_id" integer,
+        "education_id" integer,
+        "certificates_id" integer,
+        "articles_id" integer,
+        "pages_id" integer,
+        "contact_messages_id" integer
   );
   
   CREATE TABLE "payload_preferences" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"key" varchar,
-  	"value" jsonb,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+        "id" serial PRIMARY KEY NOT NULL,
+        "key" varchar,
+        "value" jsonb,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
   CREATE TABLE "payload_preferences_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" integer NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" integer
+        "id" serial PRIMARY KEY NOT NULL,
+        "order" integer,
+        "parent_id" integer NOT NULL,
+        "path" varchar NOT NULL,
+        "users_id" integer
   );
   
   CREATE TABLE "payload_migrations" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"name" varchar,
-  	"batch" numeric,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+        "id" serial PRIMARY KEY NOT NULL,
+        "name" varchar,
+        "batch" numeric,
+        "updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+        "created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
   CREATE TABLE "site_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"site_name" varchar DEFAULT 'RASHYA' NOT NULL,
-  	"monogram" varchar DEFAULT 'R' NOT NULL,
-  	"tagline" varchar,
-  	"site_description" varchar,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "site_name" varchar DEFAULT 'RASHYA' NOT NULL,
+        "monogram" varchar DEFAULT 'R' NOT NULL,
+        "tagline" varchar,
+        "site_description" varchar,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "homepage_settings_blocks_hero" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"kicker" varchar,
-  	"title" varchar NOT NULL,
-  	"annotated_word" varchar,
-  	"subtitle" varchar,
-  	"primary_cta_label" varchar,
-  	"primary_cta_href" varchar,
-  	"secondary_cta_label" varchar,
-  	"secondary_cta_href" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "kicker" varchar,
+        "title" varchar NOT NULL,
+        "annotated_word" varchar,
+        "subtitle" varchar,
+        "primary_cta_label" varchar,
+        "primary_cta_href" varchar,
+        "secondary_cta_label" varchar,
+        "secondary_cta_href" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_about" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_projects" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Featured Projects',
-  	"limit" numeric DEFAULT 6,
-  	"show_view_all" boolean DEFAULT true,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Featured Projects',
+        "limit" numeric DEFAULT 6,
+        "show_view_all" boolean DEFAULT true,
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_skills" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Skills',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Skills',
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_experience" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Experience',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Experience',
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_education" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Education',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Education',
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_certificates" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Certificates',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Certificates',
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_features_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" varchar NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"title" varchar NOT NULL,
-  	"description" varchar,
-  	"lottie_id" integer
+        "_order" integer NOT NULL,
+        "_parent_id" varchar NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "title" varchar NOT NULL,
+        "description" varchar,
+        "lottie_id" integer
   );
   
   CREATE TABLE "homepage_settings_blocks_features" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Features',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Features',
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_articles" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Journal',
-  	"limit" numeric DEFAULT 3,
-  	"show_view_all" boolean DEFAULT true,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Journal',
+        "limit" numeric DEFAULT 3,
+        "show_view_all" boolean DEFAULT true,
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_contact" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar DEFAULT 'Contact',
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar DEFAULT 'Contact',
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_text" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar,
-  	"content" jsonb NOT NULL,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar,
+        "content" jsonb NOT NULL,
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings_blocks_cta" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"_path" text NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"enabled" boolean DEFAULT true,
-  	"heading" varchar NOT NULL,
-  	"text" varchar,
-  	"button_label" varchar,
-  	"button_href" varchar,
-  	"block_name" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "_path" text NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "enabled" boolean DEFAULT true,
+        "heading" varchar NOT NULL,
+        "text" varchar,
+        "button_label" varchar,
+        "button_href" varchar,
+        "block_name" varchar
   );
   
   CREATE TABLE "homepage_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "about_profile_highlights" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"text" varchar NOT NULL
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "text" varchar NOT NULL
   );
   
   CREATE TABLE "about_profile" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"full_name" varchar,
-  	"role" varchar,
-  	"location" varchar,
-  	"short_bio" varchar,
-  	"long_bio" jsonb,
-  	"portrait_id" integer,
-  	"resume_url" varchar,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "full_name" varchar,
+        "role" varchar,
+        "location" varchar,
+        "short_bio" varchar,
+        "long_bio" jsonb,
+        "portrait_id" integer,
+        "resume_url" varchar,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "navigation_settings_links" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"href" varchar NOT NULL
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "label" varchar NOT NULL,
+        "href" varchar NOT NULL
   );
   
   CREATE TABLE "navigation_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "footer_settings_links" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"href" varchar NOT NULL
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "label" varchar NOT NULL,
+        "href" varchar NOT NULL
   );
   
   CREATE TABLE "footer_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"copyright_line" varchar,
-  	"footer_note" varchar,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "copyright_line" varchar,
+        "footer_note" varchar,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "social_links_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"platform" "enum_social_links_items_platform" NOT NULL,
-  	"url" varchar NOT NULL,
-  	"label" varchar
+        "_order" integer NOT NULL,
+        "_parent_id" integer NOT NULL,
+        "id" varchar PRIMARY KEY NOT NULL,
+        "platform" "enum_social_links_items_platform" NOT NULL,
+        "url" varchar NOT NULL,
+        "label" varchar
   );
   
   CREATE TABLE "social_links" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "theme_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"enable_vanta" boolean DEFAULT true,
-  	"enable_loading_screen" boolean DEFAULT true,
-  	"enable_animations" boolean DEFAULT true,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "enable_vanta" boolean DEFAULT true,
+        "enable_loading_screen" boolean DEFAULT true,
+        "enable_animations" boolean DEFAULT true,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "seo_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"default_title" varchar,
-  	"default_description" varchar,
-  	"og_image_id" integer,
-  	"twitter_handle" varchar,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "default_title" varchar,
+        "default_description" varchar,
+        "og_image_id" integer,
+        "twitter_handle" varchar,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   CREATE TABLE "contact_settings" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"email" varchar,
-  	"phone" varchar,
-  	"location" varchar,
-  	"availability_status" "enum_contact_settings_availability_status",
-  	"custom_availability_label" varchar,
-  	"show_contact_form" boolean DEFAULT true,
-  	"form_note" varchar,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
+        "id" serial PRIMARY KEY NOT NULL,
+        "email" varchar,
+        "phone" varchar,
+        "location" varchar,
+        "availability_status" "enum_contact_settings_availability_status",
+        "custom_availability_label" varchar,
+        "show_contact_form" boolean DEFAULT true,
+        "form_note" varchar,
+        "updated_at" timestamp(3) with time zone,
+        "created_at" timestamp(3) with time zone
   );
   
   ALTER TABLE "users_sessions" ADD CONSTRAINT "users_sessions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
@@ -1247,6 +1243,48 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "social_links_items_order_idx" ON "social_links_items" USING btree ("_order");
   CREATE INDEX "social_links_items_parent_id_idx" ON "social_links_items" USING btree ("_parent_id");
   CREATE INDEX "seo_settings_og_image_idx" ON "seo_settings" USING btree ("og_image_id");`)
+  // ==================================================================
+  // SECURITY HARDENING (Supabase)
+  //
+  // 1. RLS diaktifkan pada SELURUH tabel di schema public — termasuk
+  //    tabel internal Payload (users dengan password hash/reset token,
+  //    contact_messages, payload_migrations, dll). TIDAK ada policy
+  //    publik yang dibuat, sehingga tanpa kebijakan tambahan role
+  //    anon/authenticated tidak bisa membaca maupun mengubah baris.
+  // 2. Seluruh hak akses Data API dicabut dari anon, authenticated,
+  //    dan service_role (tabel, sequence, function, dan schema).
+  //    Payload terhubung server-side sebagai role postgres (owner
+  //    tabel + BYPASSRLS pada Supabase), sehingga operasi CMS tetap
+  //    berjalan normal setelah RLS aktif.
+  // 3. Default privileges untuk objek baru buatan role postgres
+  //    dinetralkan: tabel/sequence/function pada migrasi berikutnya
+  //    tidak lagi otomatis diberikan ke role publik (menetralisir
+  //    default privileges bawaan Supabase).
+  // ==================================================================
+  await db.execute(sql`
+  DO $$
+  DECLARE _tbl text;
+  BEGIN
+    FOR _tbl IN SELECT tablename FROM pg_tables WHERE schemaname = 'public'
+    LOOP
+      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', _tbl);
+    END LOOP;
+  END $$;
+
+  REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated, service_role;
+  REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated, service_role;
+  REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM anon, authenticated, service_role;
+  REVOKE ALL ON SCHEMA public FROM anon, authenticated, service_role;
+  -- USAGE schema public pada PostgreSQL 15+ diwarisi role PUBLIC; tanpa
+  -- REVOKE ini role Data API masih punya USAGE lewat PUBLIC. Payload tidak
+  -- terpengaruh (owner schema), hanya akses Data API publik yang dimatikan.
+  REVOKE ALL ON SCHEMA public FROM PUBLIC;
+
+  ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM PUBLIC;
+  `)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
