@@ -18,6 +18,8 @@ import { Projects } from './collections/Projects'
 import { Skills } from './collections/Skills'
 import { Users } from './collections/Users'
 
+import { s3DiagEndpoint } from './endpoints/s3Diag'
+
 import { AboutProfile } from './globals/AboutProfile'
 import { ContactSettings } from './globals/ContactSettings'
 import { FooterSettings } from './globals/FooterSettings'
@@ -211,6 +213,7 @@ export default buildConfig({
     SeoSettings,
     ContactSettings,
   ],
+  endpoints: [s3DiagEndpoint],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
