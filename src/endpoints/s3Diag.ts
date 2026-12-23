@@ -62,7 +62,7 @@ function last4(value: string): string {
 export const s3DiagEndpoint: Endpoint = {
   path: '/s3-diag',
   method: 'get',
-  handler: async ({ req }: { req: PayloadRequest }) => {
+  handler: async (req: PayloadRequest) => {
     if (!req.user) {
       return Response.json(
         {
