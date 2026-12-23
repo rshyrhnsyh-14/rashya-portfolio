@@ -126,6 +126,16 @@ const db = isPostgres
  * Supabase Storage melalui protokol S3-compatible (@payloadcms/storage-s3).
  * Plugin hanya aktif ketika S3_BUCKET diset — di development lokal, media
  * otomatis jatuh ke penyimpanan disk lokal (khusus development).
+ *
+ * requestChecksumCalculation/responseChecksumValidation = WHEN_REQUIRED:
+ * AWS SDK v3 (sejak ~v3.729, Januari 2025) mengirim checksum CRC32 otomatis
+ * (header x-amz-checksum-crc32 atau trailer streaming) pada SETIAP PutObject.
+ * Supabase Storage TIDAK mendukung header checksum tersebut (lihat halaman
+ * "S3 compatibility" di docs Supabase: x-amz-checksum-* & Content-MD5 tidak
+ * didukung pada PutObject) — header yang ditandatangani SigV4 tapi diubah/
+ * dibuang di tengah jalan membuat Supabase menolak dengan 403
+ * SignatureDoesNotMatch, APA PUN kredensialnya. Karena itu checksum klien
+ * dimatikan (hanya dihitung bila server eksplisit memintanya).
  */
 const storagePlugin = s3Storage({
   enabled: Boolean(process.env.S3_BUCKET),
@@ -148,6 +158,8 @@ const storagePlugin = s3Storage({
     region: process.env.S3_REGION ?? 'auto',
     endpoint: process.env.S3_ENDPOINT ?? undefined,
     forcePathStyle: true,
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   },
 })
 
